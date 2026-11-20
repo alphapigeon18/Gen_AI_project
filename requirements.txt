@@ -1,0 +1,23 @@
+# LLM (gpt-6-luna via the course API key)
+openai>=1.40
+python-dotenv>=1.0
+
+# Match data (StatsBomb Open Data, Euro 2024)
+statsbombpy>=1.13
+pandas>=2.0
+numpy>=1.26
+
+# RAG: local embeddings + hybrid search + PDF extraction
+sentence-transformers>=3.0
+rank-bm25>=0.2.2
+pypdf>=4.0
+
+# Agent tools: charts
+matplotlib>=3.8
+mplsoccer>=1.2
+
+# Interface
+streamlit>=1.35
+
+# Tests
+pytest>=8.0
