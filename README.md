@@ -12,31 +12,45 @@ pip install -r requirements.txt
 cp .env.example .env   # then put the API key in .env
 ```
 
+## Build the RAG corpus and index (once, no API key needed)
+
+```bash
+python data/download_docs.py          # StatsBomb documentation (PDF specs + README)
+# + put laws_of_the_game_2026_27.pdf in data/raw/ (IFAB website)
+python -m src.rag.build_corpus        # -> data/processed/corpus/chunks.jsonl
+python -m src.rag.index "When is a player offside?"   # encodes the corpus once, then searches
+```
+
 ## Project structure
 
 ```
-data/            download scripts; raw/ and processed/ are git-ignored
+data/            download_docs.py; raw/ and processed/ are git-ignored
 src/
-  llm.py         shared OpenAI client: calls, token count, latency, cache
-  level0/        prompt only
-  rag/           chunking, local embeddings, dense + BM25 search, cited answers, abstention
-  agent/         tools (JSON schemas), bounded loop, action confirmation, JSONL traces
-  extension/     level 3
-app.py           Streamlit interface
-eval/            tests.jsonl, eval.py, raw results and traces
+  llm.py         shared OpenAI client: calls, token count, latency, disk cache
+  common.py      answer contract + status markers ([ABSTAIN], [CLARIFY], [OUT_OF_SCOPE])
+  level0/        prompt only (prompt.py, level0.py)
+  rag/           build_corpus.py (chunking), index.py (e5 + BM25 + RRF), rag.py (cited answer, abstention)
+  agent/         level 2 (to do)
+  extension/     level 3 (to do)
+app.py           Streamlit interface (to do)
+eval/            tests.jsonl, eval.py, metrics.py, retrieval_ablation.py, results/, traces/
+tests/           offline unit tests (pytest, no API key)
+docs/            PASSATION.md: what is done, choices, measurements, what is left
 report/          report and figures
 ```
 
-Every level exposes the same entry point:
-`answer(question) -> {answer, sources, tokens, latency, trace}`.
+Every level exposes the same entry point (see `src/common.py`):
+`answer(question) -> {answer, status, sources, tokens, latency, trace}`.
 
 ## Reproduce the results
 
 ```bash
-python eval/eval.py
+python eval/retrieval_ablation.py     # retrieval choices (Recall@k, MRR), no API key
+python eval/eval.py                   # results table of every level (needs the API key)
+python -m pytest                      # offline tests
 ```
 
 ## Data sources
 
-- Laws of the Game 2026/27, The IFAB — downloaded by script, not redistributed.
-- StatsBomb Open Data (Euro 2024) — free for non-commercial use; data provided by StatsBomb.
+- Laws of the Game 2026/27, The IFAB — not redistributed (download it from theifab.com).
+- StatsBomb Open Data (documentation and Euro 2024) — free for non-commercial use; data provided by StatsBomb.
