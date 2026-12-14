@@ -21,3 +21,9 @@ data/processed/*
 Thumbs.db
 .vscode/
 .idea/
+
+# Run outputs (charts, published reports of the UI and of the eval runs)
+outputs/
+eval/workspaces/
+# Compact Euro 2024 cache is small (3 MB) and kept in the repo: offline, reproducible tools
+!data/processed/statsbomb/

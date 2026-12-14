@@ -2,9 +2,8 @@
 openai>=1.40
 python-dotenv>=1.0
 
-# Match data (StatsBomb Open Data, Euro 2024)
-statsbombpy>=1.13
-pandas>=2.0
+# Match data: StatsBomb Open Data (Euro 2024) is fetched from GitHub by src/agent/data.py
+# (plain urllib, compact cache kept in data/processed/statsbomb/), no extra package needed
 numpy>=1.26
 
 # RAG: local embeddings + hybrid search + PDF extraction
@@ -14,7 +13,6 @@ pypdf>=4.0
 
 # Agent tools: charts
 matplotlib>=3.8
-mplsoccer>=1.2
 
 # Interface
 streamlit>=1.35

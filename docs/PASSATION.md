@@ -135,3 +135,34 @@ La bibliothèque `torch` du `.venv` était cassée (`torch_cpu.dll` manquant, sa
 cause de la synchronisation OneDrive du dossier) ; elle a été réinstallée. Si l'erreur
 `WinError 126 ... shm.dll` revient : `uv pip install --python .venv/Scripts/python.exe
 --reinstall-package torch torch==2.15.0`, ou sortir le `.venv` du dossier OneDrive.
+
+---
+
+# Seconde moitié — état au 14 décembre 2026
+
+| Étape | Fichiers | État |
+|---|---|---|
+| Données Euro 2024 (51 matchs) : téléchargement + cache compact (3 Mo, gardé dans le dépôt) | `src/agent/data.py` | fait |
+| 7 outils en schéma JSON, classés par effet (read / compute / write_local / irreversible) | `src/agent/tools.py`, `src/agent/charts.py` | fait |
+| Règles métier de `publish_report` vérifiées par du code (match existant, 200–5000 caractères, les deux équipes nommées, stats calculées dans la session, graphiques produits dans la session, pas de doublon) | `tools.check_report_rules` | fait |
+| Niveau 2 : boucle bornée sans framework (AGENT_MAX_STEPS, AGENT_MAX_TOKENS), erreurs renvoyées au modèle, pause + confirmation avant l'action irréversible, traces | `src/agent/agent.py` | fait |
+| 10 tâches multi-étapes (T01–T10) + vérification de l'état final par du code | `eval/tests.jsonl`, `eval/task_checks.py` | fait (46 cas) |
+| eval : niveaux 2 et 3, tâches × 3 essais sans cache, succès, pass^3, tokens et latence par tâche | `eval/eval.py`, `eval.py` (racine) | fait |
+| Niveau 3 : ReWOO (planificateur, exécution parallèle, solveur, 1 replanification max) | `src/extension/rewoo.py` | fait |
+| Interface Streamlit (niveaux 0–3, sources, coûts, trace, boutons Approuver / Refuser) | `app.py` | fait |
+| Calibrage du juge sur 20 cas annotés | `eval/judge_calibration.py` | script fait, **annotation à faire** |
+| Brouillon du rapport et script de la vidéo | `report/rapport.md`, `report/video_script.md` | fait, **chiffres à remplir** |
+| Tests hors ligne (faux LLM scripté) | `tests/test_agent_offline.py` | 10/10 passent |
+
+`python eval.py` à la racine marche : le paquet `eval/` est prioritaire sur `eval.py` à l'import.
+AGENT_MAX_TOKENS passe à 30 000 : un rapport complet demande ~6 appels dont l'historique grossit.
+
+## Ce qui reste, dans l'ordre (il faut la clé dans `.env`)
+
+1. `python -m pytest` (doit donner 15 passés), puis `python eval.py --levels 2 3 --ids T01 T07 --trials 1`.
+2. `python eval.py` : le tableau complet (`eval/results/results.md`) et les traces.
+3. Trancher la taille de chunk 500 vs 1000 sur l'exactitude (`RAG_...`, `retrieval_ablation.py`).
+4. `python eval/judge_calibration.py sample --level 1`, annoter les 20 lignes à la main, puis `score`.
+5. Remplir les `XX` de `report/rapport.md`, choisir 5 échecs dans `eval/traces/`, exporter en PDF.
+6. Tourner la vidéo avec `report/video_script.md`.
+7. Commit + push (aucune clé dans le dépôt : `.env` est ignoré).
