@@ -242,7 +242,8 @@ def write_table(summaries: list[dict]) -> None:
         s["projected_cost_usd"] = round(cost, 4)
         cost_lines.append(f"| {s['name']} | {s['total_tokens_in']} | {s['total_tokens_out']} | {cost:.4f} |")
     header = (f"# Results\n\n"
-              f"- Model that produced these numbers: `{info['model']}` (endpoint `{info['endpoint']}`)\n"
+              f"- Model that produced these numbers: `{info['model']}` (endpoint `{info['endpoint']}`, "
+              f"reasoning effort `{info['reasoning_effort']}`)\n"
               f"- Run date: {datetime.now().strftime('%Y-%m-%d %H:%M')}\n\n")
     footer = (f"\n## Measured tokens and projected cost\n\n"
               f"Tokens are measured on this run. The cost is a projection: measured tokens x the "

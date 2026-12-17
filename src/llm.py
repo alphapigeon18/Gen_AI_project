@@ -61,11 +61,19 @@ def _cache_dir() -> Path:
     return ROOT / os.getenv("LLM_CACHE_DIR", ".cache/llm")
 
 
+def reasoning_effort() -> str:
+    """LLM_REASONING_EFFORT (default "none"). gpt-6-luna refuses function tools on
+    /v1/chat/completions unless reasoning_effort is "none", so the agent (level 2) needs it;
+    it is applied to every level so the comparison between levels stays fair.
+    Set LLM_REASONING_EFFORT= (empty) to omit the parameter (endpoints that do not know it)."""
+    return os.getenv("LLM_REASONING_EFFORT", "none").strip()
+
+
 def provider_info() -> dict:
     """Model and endpoint host actually used: written next to every results table."""
     base = os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1"
     host = base.split("://", 1)[-1].split("/", 1)[0]
-    return {"model": model_name(), "endpoint": host}
+    return {"model": model_name(), "endpoint": host, "reasoning_effort": reasoning_effort() or "default"}
 
 
 _last_call = 0.0
@@ -101,6 +109,9 @@ def _create(client, payload: dict):
             if "temperature" in msg and "temperature" in payload:
                 payload.pop("temperature")
                 continue
+            if "reasoning_effort" in msg and "unrecognized" in msg and "reasoning_effort" in payload:
+                payload.pop("reasoning_effort")  # endpoint that does not know the parameter
+                continue
             if "max_completion_tokens" in msg and "max_completion_tokens" in payload:
                 payload["max_tokens"] = payload.pop("max_completion_tokens")
                 continue
@@ -126,6 +137,9 @@ def chat(messages: list[dict], *, temperature: float = 0.0, max_tokens: int | No
     """
     model = model or model_name()
     payload: dict[str, Any] = {"model": model, "messages": messages, "temperature": temperature}
+    effort = reasoning_effort()
+    if effort:  # same value for every level, so that levels stay comparable
+        payload["reasoning_effort"] = effort
     if max_tokens is not None:
         payload["max_completion_tokens"] = max_tokens
     if tools:
