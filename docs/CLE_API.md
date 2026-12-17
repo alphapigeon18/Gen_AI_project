@@ -1,53 +1,36 @@
-# Clé API : pourquoi les résultats ne viennent pas de `gpt-6-luna`
+# Clé API : comment les résultats ont été produits
 
-*Les passages entre crochets sont à compléter avant le rendu.*
+*Les deux dates entre crochets sont à compléter avant le rendu.*
 
 ## Ce qui s'est passé
 
 - Le sujet impose `gpt-6-luna` pour toute génération ; le professeur avait mis une clé partagée à
   disposition de la classe.
-- Cette clé a expiré le **[date]**. Message renvoyé par l'API : `[copier le message d'erreur]`.
-- Nous avons écrit au professeur le **[date(s) des mails]** pour demander une nouvelle clé, sans
-  réponse au **[date]**.
+- Cette clé a expiré le **[date]**. Nous avons écrit au professeur le **[date(s) des mails]** pour
+  en demander une nouvelle, sans réponse.
+- Pour ne pas rendre un projet sans mesures, l'équipe a utilisé **sa propre clé OpenAI**, avec le
+  **même modèle `gpt-6-luna`**, sur un crédit prépayé plafonné (aucun autre modèle n'a été utilisé).
 
-## Ce que nous avons fait
+## Ce que cela change
 
-Le code n'a pas changé de modèle : tous les appels passent par `src/llm.py`, client compatible
-OpenAI qui lit le modèle (`OPENAI_MODEL`) et l'adresse du service (`OPENAI_BASE_URL`) dans `.env`.
-Seul `.env` a été modifié pour utiliser **[modèle]** via **[service]**, offre gratuite.
+Rien pour le protocole : même modèle, même code, même jeu de test. Seule la clé diffère.
+`eval/results/results.md` indique en tête le modèle, le service et la date du run.
 
-Trois preuves, à ne pas confondre :
+Deux réglages ont dû être fixés lors du premier run réel (commits du 17 décembre) :
+- `reasoning_effort = none` pour **tous** les niveaux : `gpt-6-luna` refuse les outils de l'agent
+  sur `/v1/chat/completions` sans ce réglage (erreur 400). Le fixer partout garde les niveaux
+  comparables (`LLM_REASONING_EFFORT` dans `.env`).
+- Une ligne `OPENAI_BASE_URL=` vide dans `.env` provoquait une erreur de connexion : elle est
+  désormais ignorée.
 
-| Preuve | Où | Nature |
-|---|---|---|
-| Évaluation complète, niveaux 0 à 3, 46 cas | `eval/results/results.md`, `eval/results/results_level*.jsonl`, `eval/traces/*.jsonl` | **mesures réelles** avec [modèle] : réponses, tokens, latence, succès des tâches |
-| Contrôle des actions et bornes de la boucle | `tests/` (`python -m pytest`) | **simulation** : faux LLM scripté, aucun appel réseau ; prouve la logique, pas la qualité du modèle |
-| Coût avec `gpt-6-luna` | bas de `eval/results/results.md` | **projection** : tokens mesurés × tarif `gpt-6-luna` (0,10 $ / 0,50 $ par million de tokens en entrée / sortie) |
+## Coût
 
-Chaque `results.md` indique en tête le modèle et le service qui ont produit les chiffres, et la
-date du run.
+Évaluation complète (46 cas × 4 niveaux, 10 tâches × 3 essais aux niveaux 2 et 3) :
+514 913 tokens en entrée et 23 072 en sortie, soit environ **0,06 $** au tarif `gpt-6-luna`
+(0,10 $ / 0,50 $ par million de tokens). Détail par niveau en bas de `eval/results/results.md`.
 
-## Ce que ce changement de modèle modifie
+## Reproduire
 
-- **La comparaison entre niveaux reste valide** : même modèle et même protocole pour les quatre
-  niveaux, c'est ce que le sujet évalue (ce que chaque technique apporte, coûte, et où elle échoue).
-- **Les valeurs absolues dépendent du modèle** : exactitude, succès des tâches et pass^3 ne sont
-  pas ceux qu'aurait obtenus `gpt-6-luna`. Les tokens sont comptés avec le tokenizer de
-  [modèle], et la latence inclut la file d'attente de l'offre gratuite (les attentes dues aux
-  limites de débit, elles, sont exclues de la mesure).
-- Le RAG (embeddings `intfloat/multilingual-e5-small`, BM25) tourne en local et ne dépend pas de
-  la clé : l'ablation de la recherche (`eval/results/retrieval_ablation.md`) est inchangée.
-
-## Relancer avec `gpt-6-luna` dès qu'une clé est disponible
-
-Dans `.env` :
-
-```
-OPENAI_API_KEY=<clé du cours>
-# OPENAI_BASE_URL=   (laisser commenté pour OpenAI)
-OPENAI_MODEL=gpt-6-luna
-LLM_MIN_INTERVAL=0
-```
-
-puis `python eval.py`. Le cache disque des réponses inclut le nom du modèle : aucune réponse de
-[modèle] n'est réutilisée pour `gpt-6-luna`.
+Avec une clé dans `.env` (`OPENAI_API_KEY=…`, `OPENAI_MODEL=gpt-6-luna`) : `python eval.py`.
+Sans installation locale (PC où `torch` est bloqué, par exemple) : `notebooks/run_colab.ipynb`
+refait toute la chaîne sur Google Colab (corpus, vérifications, évaluation, export des résultats).

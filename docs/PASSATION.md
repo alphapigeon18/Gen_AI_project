@@ -166,3 +166,19 @@ AGENT_MAX_TOKENS passe à 30 000 : un rapport complet demande ~6 appels dont l'h
 5. Remplir les `XX` de `report/rapport.md`, choisir 5 échecs dans `eval/traces/`, exporter en PDF.
 6. Tourner la vidéo avec `report/video_script.md`.
 7. Commit + push (aucune clé dans le dépôt : `.env` est ignoré).
+
+---
+
+# Clôture — état au 17 décembre 2026
+
+| Étape | État |
+|---|---|
+| Clé du cours expirée → évaluation avec `gpt-6-luna` sur une clé de l'équipe | fait (`docs/CLE_API.md`) |
+| Correctifs du premier run réel : `reasoning_effort=none` partout, `OPENAI_BASE_URL` vide ignoré, relances sur 429 | fait |
+| Évaluation complète des niveaux 0 à 3 (46 cas, tâches × 3 essais), traces commitées | fait (`eval/results/`, `eval/traces/`), ≈ 0,06 $ |
+| Vérification du corpus : ablation refaite sur Colab, chiffres identiques à ceux du 7 décembre | fait |
+| Rapport : tableau, schéma d'architecture, 5 échecs analysés, limites et coût | fait (`report/rapport.md` → `report/rapport.pdf`) |
+| Exécution sans installation locale | `notebooks/run_colab.ipynb` |
+| Juge LLM étalonné sur 20 cas annotés | non fait : exactitude par règles seulement (signalé dans le rapport) |
+| Taille de chunk 500 vs 1000 | gardé 1000 (écart non significatif dans l'ablation) |
+| Vidéo de démonstration | à tourner (`report/video_script.md`) |
