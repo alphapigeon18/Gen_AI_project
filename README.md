@@ -19,6 +19,10 @@ pip install -r requirements.txt
 cp .env.example .env   # then put the API key in .env (never commit .env)
 ```
 
+The course key for `gpt-6-luna` expired: the results in `eval/results/` were produced with
+another model through an OpenAI-compatible endpoint (`OPENAI_BASE_URL` in `.env`, no code change).
+What was run, with which model, and how to rerun with `gpt-6-luna`: see `docs/CLE_API.md`.
+
 ## Data (once, no API key needed)
 
 ```bash

@@ -14,6 +14,11 @@
   A cached answer reports latency=0 and the original token counts.
 * `tools` / `tool_choice` are passed through untouched so the agent (level 2)
   can use the same function; the raw assistant message is returned in "message".
+* Any OpenAI-compatible endpoint works: set OPENAI_BASE_URL in .env (read by the
+  openai SDK) together with OPENAI_MODEL. Free tiers are rate-limited, so calls are
+  retried with backoff on 429 / 5xx / network errors (LLM_MAX_RETRIES), and
+  LLM_MIN_INTERVAL spaces consecutive calls (seconds) to stay under a requests-per-minute
+  quota. Latency is measured on the successful attempt only: waiting is not model cost.
 """
 
 from __future__ import annotations
@@ -52,6 +57,58 @@ def _cache_dir() -> Path:
     return ROOT / os.getenv("LLM_CACHE_DIR", ".cache/llm")
 
 
+def provider_info() -> dict:
+    """Model and endpoint host actually used: written next to every results table."""
+    base = os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1"
+    host = base.split("://", 1)[-1].split("/", 1)[0]
+    return {"model": model_name(), "endpoint": host}
+
+
+_last_call = 0.0
+_RETRYABLE = ("RateLimitError", "APIConnectionError", "APITimeoutError", "InternalServerError")
+
+
+def _retry_after(exc: Exception) -> float | None:
+    headers = getattr(getattr(exc, "response", None), "headers", None) or {}
+    try:
+        return float(headers.get("retry-after"))
+    except (TypeError, ValueError):
+        return None
+
+
+def _create(client, payload: dict):
+    """One completion with retries. Returns (response, latency of the successful attempt)."""
+    global _last_call
+    max_retries = int(os.getenv("LLM_MAX_RETRIES", "6"))
+    min_interval = float(os.getenv("LLM_MIN_INTERVAL", "0"))
+    attempt = 0
+    while True:
+        wait = min_interval - (time.monotonic() - _last_call)
+        if wait > 0:
+            time.sleep(wait)
+        _last_call = time.monotonic()
+        t0 = time.perf_counter()
+        try:
+            resp = client.chat.completions.create(**payload)
+            return resp, time.perf_counter() - t0
+        except Exception as exc:
+            msg = str(exc).lower()
+            # parameters some models / compatible endpoints reject: adapt once and retry now
+            if "temperature" in msg and "temperature" in payload:
+                payload.pop("temperature")
+                continue
+            if "max_completion_tokens" in msg and "max_completion_tokens" in payload:
+                payload["max_tokens"] = payload.pop("max_completion_tokens")
+                continue
+            if type(exc).__name__ not in _RETRYABLE or attempt >= max_retries:
+                raise
+            delay = _retry_after(exc) or min(60.0, 2.0 * 2 ** attempt)
+            attempt += 1
+            print(f"[llm] {type(exc).__name__}, retry {attempt}/{max_retries} in {delay:.0f}s",
+                  flush=True)
+            time.sleep(delay)
+
+
 def _cache_key(payload: dict) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
@@ -81,17 +138,7 @@ def chat(messages: list[dict], *, temperature: float = 0.0, max_tokens: int | No
         result.update(cached=True, latency=0.0)
         return result
 
-    client = _get_client()
-    t0 = time.perf_counter()
-    try:
-        resp = client.chat.completions.create(**payload)
-    except Exception as exc:  # some models reject temperature != default: retry without it
-        if "temperature" in str(exc).lower():
-            payload.pop("temperature", None)
-            resp = client.chat.completions.create(**payload)
-        else:
-            raise
-    latency = time.perf_counter() - t0
+    resp, latency = _create(_get_client(), dict(payload))
 
     msg = resp.choices[0].message
     usage = resp.usage

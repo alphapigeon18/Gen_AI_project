@@ -20,11 +20,11 @@ et ce qu'il reste à faire pour la seconde moitié.
 **Pas encore lancé : l'évaluation avec le LLM** (pas de `.env` avec la clé sur ce poste).
 Dès que la clé est dans `.env` : `python eval/eval.py --limit 3` pour vérifier, puis `python eval/eval.py`.
 
-Anciennes tentatives conservées sans les supprimer : `src/rag/prepare_corpus.py` (remplacé
-par `build_corpus.py` : 105 chunks sur 173 tombaient dans « Introduction »),
-`eval/tests_v0_mathis.jsonl` / `eval/tests.json` (anciens 20 cas, repris et précisés dans
-`tests.jsonl`), `scripts/diagnose_law*.py`. `src/rag/Data.csv` contient des mesures de
-capteurs (température, humidité...) sans lien avec le football : il n'est pas utilisé.
+Anciennes tentatives retirées du dépôt le 17 décembre (elles restent dans l'historique Git) :
+`src/rag/prepare_corpus.py` (remplacé par `build_corpus.py` : 105 chunks sur 173 tombaient dans
+« Introduction »), `eval/tests_v0_mathis.jsonl` / `eval/tests.json` (anciens 20 cas, repris dans
+`tests.jsonl`), `scripts/diagnose_law*.py`, et `src/rag/Data.csv` (mesures de capteurs sans lien
+avec le football).
 
 ## 2. Le contrat commun (à respecter pour le niveau 2 et l'extension)
 
