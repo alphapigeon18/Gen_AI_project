@@ -6,8 +6,7 @@
 
 - The brief requires `gpt-6-luna` for every generation; the lecturer had shared a key with the
   class.
-- That key expired on **[date]**. We emailed the lecturer on **[date(s) of the emails]** to ask for
-  a new one, without an answer.
+- That key expired.
 - So as not to submit a project without measurements, the team used **its own OpenAI key**, with
   the **same model, `gpt-6-luna`**, on capped prepaid credit (no other model was used).
 
