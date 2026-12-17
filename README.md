@@ -21,7 +21,7 @@ cp .env.example .env   # then put the API key in .env (never commit .env)
 
 The course key for `gpt-6-luna` expired: the results in `eval/results/` were produced with the
 same model, `gpt-6-luna`, on a team key (about 0.06 USD for the full evaluation). Details in
-`docs/CLE_API.md`. Any OpenAI-compatible endpoint also works (`OPENAI_BASE_URL` in `.env`).
+`docs/API_KEY.md`. Any OpenAI-compatible endpoint also works (`OPENAI_BASE_URL` in `.env`).
 
 ## Data (once, no API key needed)
 
@@ -64,7 +64,7 @@ Current results (`eval/results/results.md`, `gpt-6-luna`, reasoning effort `none
 | 2 Agent | 0.92 | 0.92 | 0.40 | 0.60 | 0.93 | 0.90 | 6,821 | 10.8 s |
 | 3 ReWOO | 1.00 | 0.92 | 1.00 | 1.00 | 0.63 | 0.60 | 1,956 | 4.3 s |
 
-Analysis, 5 failures and limits: `report/rapport.pdf`.
+Analysis, 5 failures and limits: `report/report.pdf`.
 
 Outputs: `eval/results/results.md` (table), `eval/results/results_level{N}.jsonl` (raw answers and
 per-case metrics), `eval/traces/level{N}.jsonl` (trace of every run: steps, tools, arguments,
@@ -96,7 +96,7 @@ eval/            tests.jsonl, eval.py, metrics.py, task_checks.py, judge_calibra
                  retrieval_ablation.py, results/, traces/
 tests/           offline unit tests (pytest, fake LLM)
 docs/            PASSATION.md: choices, measurements, status
-report/          report draft (rapport.md), video script, figures
+report/          report (report.md -> report.pdf), video script, figures
 ```
 
 ### Agent tools, classified by effect

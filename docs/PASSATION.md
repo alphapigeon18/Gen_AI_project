@@ -173,11 +173,11 @@ AGENT_MAX_TOKENS passe à 30 000 : un rapport complet demande ~6 appels dont l'h
 
 | Étape | État |
 |---|---|
-| Clé du cours expirée → évaluation avec `gpt-6-luna` sur une clé de l'équipe | fait (`docs/CLE_API.md`) |
+| Clé du cours expirée → évaluation avec `gpt-6-luna` sur une clé de l'équipe | fait (`docs/API_KEY.md`) |
 | Correctifs du premier run réel : `reasoning_effort=none` partout, `OPENAI_BASE_URL` vide ignoré, relances sur 429 | fait |
 | Évaluation complète des niveaux 0 à 3 (46 cas, tâches × 3 essais), traces commitées | fait (`eval/results/`, `eval/traces/`), ≈ 0,06 $ |
 | Vérification du corpus : ablation refaite sur Colab, chiffres identiques à ceux du 7 décembre | fait |
-| Rapport : tableau, schéma d'architecture, 5 échecs analysés, limites et coût | fait (`report/rapport.md` → `report/rapport.pdf`) |
+| Rapport : tableau, schéma d'architecture, 5 échecs analysés, limites et coût | fait (`report/report.md` → `report/report.pdf`) |
 | Exécution sans installation locale | `notebooks/run_colab.ipynb` |
 | Juge LLM étalonné sur 20 cas annotés | non fait : exactitude par règles seulement (signalé dans le rapport) |
 | Taille de chunk 500 vs 1000 | gardé 1000 (écart non significatif dans l'ablation) |
