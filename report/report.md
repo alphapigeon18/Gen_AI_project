@@ -1,6 +1,6 @@
 ---
 title: "Football Analyst — an assistant that reads, acts and measures itself"
-subtitle: "Generative AI Project 2026 · Text track · Romain Cortyl, Mathis Groult"
+subtitle: 'Generative AI Project 2026 · Text track · Romain Cortyl, Mathis Groult \newline <https://github.com/alphapigeon18/Gen_AI_project>'
 lang: en-GB
 geometry: "a4paper, margin=1.8cm"
 fontsize: 11pt
@@ -18,8 +18,8 @@ header-includes:
 the Game 2026/27** and the **StatsBomb** data format, and analyses the **51 matches of Euro 2024**
 (StatsBomb Open Data). Irreversible action requiring approval: **publishing the pre-match
 report**. The four levels are measured on the same protocol (46 cases) with the required model,
-`gpt-6-luna`. Everything is reproduced with `python eval.py` (GitHub repository
-`alphapigeon18/Gen_AI_project`).
+`gpt-6-luna`. Everything is reproduced with `python eval.py` from the GitHub repository:
+<https://github.com/alphapigeon18/Gen_AI_project>.
 
 ## 2. Architecture
 
