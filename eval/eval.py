@@ -28,6 +28,11 @@ Metrics (see eval/metrics.py)
   Tokens / request    mean prompt + completion tokens;  LLM calls / request
   Latency             mean end-to-end seconds (0 for cached LLM answers + retrieval time)
   Task success, pass^3, tokens / task, latency / task   levels 2 and 3
+
+Provenance: results.md starts with the model and endpoint that produced the numbers (from .env),
+the date, and the cost these measured tokens would have at the reference price
+(REFERENCE_PRICE_IN / REFERENCE_PRICE_OUT, USD per million tokens; default gpt-6-luna,
+0.10 / 0.50). That projection is a computation on measured tokens, labelled as such.
 """
 
 from __future__ import annotations
@@ -35,9 +40,11 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import shutil
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 from statistics import mean
 
@@ -187,6 +194,9 @@ def summarize(level: int, rows: list[dict]) -> dict:
 
     def avg(xs):
         return round(mean(xs), 3) if xs else None
+    # every token actually consumed: QA cases once, tasks over all their trials
+    tok_in = sum(r["tokens_in"] for r in qa) + sum(x["tokens_in"] for r in tasks for x in r["runs"])
+    tok_out = sum(r["tokens_out"] for r in qa) + sum(x["tokens_out"] for r in tasks for x in r["runs"])
     return {
         "level": level, "name": LEVELS[level][0], "cases": len(rows),
         "recall@5": round(recall_at_k(ranks, 5), 3) if ranks else None,
@@ -206,6 +216,7 @@ def summarize(level: int, rows: list[dict]) -> dict:
         "llm_calls_per_task": avg([r["llm_calls"] for r in tasks]),
         "latency_task_s": avg([r["latency"] for r in tasks]),
         "errors": sum(1 for r in rows if r["error"]),
+        "total_tokens_in": tok_in, "total_tokens_out": tok_out,
     }
 
 
@@ -219,9 +230,28 @@ def write_table(summaries: list[dict]) -> None:
     lines = ["| level | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|"]
     for s in summaries:
         lines.append(f"| {s['name']} | " + " | ".join(fmt(s[c]) for c in cols) + " |")
-    (RESULTS / "results.md").write_text("# Results\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
-    (RESULTS / "results.json").write_text(json.dumps(summaries, indent=2), encoding="utf-8")
-    print("\n" + "\n".join(lines))
+
+    from src.llm import provider_info
+    info = provider_info()
+    p_in = float(os.getenv("REFERENCE_PRICE_IN", "0.10"))
+    p_out = float(os.getenv("REFERENCE_PRICE_OUT", "0.50"))
+    ref = os.getenv("REFERENCE_MODEL", "gpt-6-luna")
+    cost_lines = ["| level | tokens in | tokens out | projected cost (USD) |", "|---|---|---|---|"]
+    for s in summaries:
+        cost = (s["total_tokens_in"] * p_in + s["total_tokens_out"] * p_out) / 1e6
+        s["projected_cost_usd"] = round(cost, 4)
+        cost_lines.append(f"| {s['name']} | {s['total_tokens_in']} | {s['total_tokens_out']} | {cost:.4f} |")
+    header = (f"# Results\n\n"
+              f"- Model that produced these numbers: `{info['model']}` (endpoint `{info['endpoint']}`)\n"
+              f"- Run date: {datetime.now().strftime('%Y-%m-%d %H:%M')}\n\n")
+    footer = (f"\n## Measured tokens and projected cost\n\n"
+              f"Tokens are measured on this run. The cost is a projection: measured tokens x the "
+              f"{ref} price ({p_in:.2f} / {p_out:.2f} USD per million tokens in / out).\n\n"
+              + "\n".join(cost_lines) + "\n")
+    (RESULTS / "results.md").write_text(header + "\n".join(lines) + "\n" + footer, encoding="utf-8")
+    (RESULTS / "results.json").write_text(json.dumps({"provider": info, "levels": summaries}, indent=2),
+                                          encoding="utf-8")
+    print("\n" + "\n".join(lines) + "\n" + footer)
 
 
 def main() -> None:

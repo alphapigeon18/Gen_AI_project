@@ -3,7 +3,7 @@
     python -m src.rag.build_corpus                 # default settings
     python -m src.rag.build_corpus --chunk-size 600 --strategy fixed
 
-Replaces the first attempt (src/rag/prepare_corpus.py), whose Law detection
+Replaces a first attempt (removed from the repo), whose Law detection
 only worked on 2 pages out of 3: 105 of its 173 chunks ended up in
 "Introduction" and Law 11 swallowed the end of the book.
 

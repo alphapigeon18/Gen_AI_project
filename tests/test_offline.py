@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 import src.llm as llm
 from eval.metrics import first_relevant_rank, key_facts_ok, mrr, recall_at_k
 from src.common import parse_status
@@ -42,6 +44,8 @@ def test_level0_contract(monkeypatch):
     assert out["tokens"]["llm_calls"] == 1 and set(out) >= {"answer", "sources", "tokens", "latency", "trace"}
 
 
+@pytest.mark.skipif(not (llm.ROOT / "data" / "processed" / "corpus" / "chunks.jsonl").exists(),
+                    reason="corpus not built: put the IFAB PDF in data/raw/, then python -m src.rag.build_corpus")
 def test_level1_cites_and_gates(monkeypatch):
     from src.rag import rag
     monkeypatch.setattr(rag, "chat", fake_chat)
