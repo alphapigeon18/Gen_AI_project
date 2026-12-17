@@ -44,7 +44,7 @@ Dans `.env` :
 
 ```
 OPENAI_API_KEY=<clé du cours>
-OPENAI_BASE_URL=
+# OPENAI_BASE_URL=   (laisser commenté pour OpenAI)
 OPENAI_MODEL=gpt-6-luna
 LLM_MIN_INTERVAL=0
 ```

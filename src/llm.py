@@ -48,6 +48,10 @@ def _get_client():
     if _client is None:
         if not os.getenv("OPENAI_API_KEY"):
             raise RuntimeError("OPENAI_API_KEY is missing: copy .env.example to .env and fill it in.")
+        # An empty OPENAI_BASE_URL= line in .env would make the SDK call an empty URL
+        # (connection error): treat it as unset, i.e. the default OpenAI endpoint.
+        if not os.getenv("OPENAI_BASE_URL", "").strip():
+            os.environ.pop("OPENAI_BASE_URL", None)
         from openai import OpenAI
         _client = OpenAI()
     return _client
