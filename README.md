@@ -95,7 +95,7 @@ src/
 eval/            tests.jsonl, eval.py, metrics.py, task_checks.py, judge_calibration.py,
                  retrieval_ablation.py, results/, traces/
 tests/           offline unit tests (pytest, fake LLM)
-docs/            PASSATION.md: choices, measurements, status
+docs/            API_KEY.md: how the results were produced (course key expired)
 report/          report (report.md -> report.pdf), video script, figures
 ```
 
